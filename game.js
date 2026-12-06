@@ -2,10 +2,46 @@
 // HOOFD-SPELLOGICA: START, RESET, TIMER, UPDATE & GAMELOOP
 // ============================================================================
 
+function startBgMusic() {
+    if (!bgMusic) return;
+    bgMusic.currentTime = 0;
+    if (!isMusicMuted) {
+        bgMusic.play().catch(() => {});
+    }
+}
+
+function toggleMusic(btn) {
+    isMusicMuted = !isMusicMuted;
+
+    // Haal de focus van de knop af, zodat de spatiebalk tijdens het springen de knop niet opnieuw indrukt
+    if (btn) btn.blur();
+
+    const musicBtn = btn || document.getElementById("music-toggle-btn");
+    if (musicBtn) {
+        musicBtn.innerText = isMusicMuted ? "🔇 Uit" : "🔊 Muziek";
+        musicBtn.classList.toggle("muted", isMusicMuted);
+    }
+
+    if (!bgMusic) return;
+
+    if (isMusicMuted) {
+        bgMusic.pause();
+    } else if (startOverlay.style.display === "none") {
+        bgMusic.play().catch(() => {});
+    }
+}
+
+function stopBgMusic() {
+    if (!bgMusic) return;
+    bgMusic.pause();
+    bgMusic.currentTime = 0;
+}
+
 function goToHome() {
     isPaused = true;
     clearInterval(timerInterval);
     clearPendingProjectiles();
+    stopBgMusic();
     document.getElementById("hud").style.display = "none";
     quizOverlay.style.display = "none";
     winOverlay.style.display = "none";
@@ -32,7 +68,10 @@ function resetPlayerToStart(isQuizPenalty = false, customMessage = null) {
 }
 
 function updateTimer() {
-    if (isPaused) return;
+    const inQuiz = quizOverlay.style.display === "flex";
+
+    // Stop de timer alleen als je niet aan het spelen of bezig met een vraag bent
+    if (isPaused && !inQuiz) return;
 
     activeSecondsPlayed++;
     let mins = Math.floor(activeSecondsPlayed / 60).toString().padStart(2, '0');
@@ -40,13 +79,17 @@ function updateTimer() {
     elapsedTimeStr = `${mins}:${secs}`;
     document.getElementById("hud-timer").innerText = elapsedTimeStr;
 
-    const settings = getDifficultySettings();
+    // Laat gevaren alleen vallen tijdens het klimmen, niet tijdens een vraag
+    if (!isPaused) {
+        hazardSecondsPlayed++;
+        const settings = getDifficultySettings();
 
-    if (
-        activeSecondsPlayed > 0 &&
-        activeSecondsPlayed % settings.hazardInterval === 0
-    ) {
-        spawnProjectiles();
+        if (
+            hazardSecondsPlayed > 0 &&
+            hazardSecondsPlayed % settings.hazardInterval === 0
+        ) {
+            spawnProjectiles();
+        }
     }
 }
 
@@ -78,6 +121,7 @@ function startGame() {
 
     hintsLeft = 3;
     activeSecondsPlayed = 0;
+    hazardSecondsPlayed = 0;
     elapsedTimeStr = "00:00";
     score = 0;
     correctCount = 0;
@@ -92,6 +136,8 @@ function startGame() {
     document.getElementById("hud").style.display = "flex";
     startOverlay.style.display = "none";
     winOverlay.style.display = "none";
+
+    startBgMusic();
 
     if (timerInterval) clearInterval(timerInterval);
     timerInterval = setInterval(updateTimer, 1000);
