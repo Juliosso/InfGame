@@ -468,3 +468,11 @@ canvas {
     z-index: 25;
     white-space: nowrap;
 }
+/* Voorkomt het selecteren en kopiëren van vragen en antwoorden */
+#quiz-overlay,
+#quiz-overlay * {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
