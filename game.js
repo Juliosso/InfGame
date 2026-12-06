@@ -3,17 +3,22 @@
 // ============================================================================
 
 function startBgMusic() {
-    if (!bgMusic) return;
-    bgMusic.currentTime = 0;
-    if (!isMusicMuted) {
-        bgMusic.play().catch(() => {});
+    if (!bgMusic || isMusicMuted) return;
+
+    // Reset de tijd alleen als het bestand al geladen is (voorkomt vastlopen via internet)
+    if (bgMusic.readyState > 0) {
+        bgMusic.currentTime = 0;
     }
+
+    bgMusic.play().catch((err) => {
+        console.error("Muziekfout:", err);
+        showToast("⚠️ Muziekfout: " + err.name, "rgba(255, 140, 0, 0.95)");
+    });
 }
 
 function toggleMusic(btn) {
     isMusicMuted = !isMusicMuted;
 
-    // Haal de focus van de knop af, zodat de spatiebalk tijdens het springen de knop niet opnieuw indrukt
     if (btn) btn.blur();
 
     const musicBtn = btn || document.getElementById("music-toggle-btn");
@@ -27,14 +32,19 @@ function toggleMusic(btn) {
     if (isMusicMuted) {
         bgMusic.pause();
     } else if (startOverlay.style.display === "none") {
-        bgMusic.play().catch(() => {});
+        bgMusic.play().catch((err) => {
+            console.error("Muziekfout:", err);
+            showToast("⚠️ Muziekfout: " + err.name, "rgba(255, 140, 0, 0.95)");
+        });
     }
 }
 
 function stopBgMusic() {
     if (!bgMusic) return;
     bgMusic.pause();
-    bgMusic.currentTime = 0;
+    if (bgMusic.readyState > 0) {
+        bgMusic.currentTime = 0;
+    }
 }
 
 function goToHome() {
