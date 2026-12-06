@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>VWO 4 Hardware & Software Klimspel</title>
+    <title>InfGame</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
@@ -12,7 +12,7 @@
 <body>
 
     <div id="game-header">
-        <h1 id="level-title">Hardware & Software Klim</h1>
+        <h1 id="level-title">InfGame</h1>
         <div id="hud">
             <span>👤 <span id="hud-name">-</span></span>
             <span>🎨 <span id="hud-theme">-</span></span>
@@ -20,6 +20,7 @@
             <span>🏆 Score: <span id="hud-score">0</span>/9+</span>
             <span>💡 Hints: <span id="hud-hints">3</span></span>
             <span>⏱️ <span id="hud-timer">00:00</span></span>
+            <button id="music-toggle-btn" class="home-btn" onclick="toggleMusic(this)">🔊 Muziek</button>
             <button class="home-btn" onclick="goToHome()">🏠 Home</button>
         </div>
     </div>
@@ -38,7 +39,7 @@
 
         <div id="start-overlay" class="overlay">
             <div class="overlay-content">
-                <h1>VWO 4 Klimspel</h1>
+                <h1>InfGame</h1>
                 <p style="color: rgba(255,255,255,0.7); margin: 0 0 10px 0; font-size: 0.88em;">
                     Behaal minimaal <b>9 punten</b> om de finish vrij te spelen, ontwijk de gevaren en bereik de top!
                 </p>
@@ -107,8 +108,10 @@
             &nbsp;|&nbsp; Finish opent bij <b>9+ score</b>.</p>
     </div>
 
-    <!-- Scripts in vaste volgorde zodat ze direct met elkaar samenwerken -->
-    <script src="questions.js"></script>
+    <!-- Achtergrondmuziek (vervang 'muziek.mp4' door jouw eigen bestandsnaam) -->
+    <video id="bg-music" src="music.mp3" loop playsinline style="display: none;"></video>
+
+    <!-- Scripts in vaste volgorde zodat ze direct met elkaar samenwerken -->    <script src="questions.js"></script>
     <script src="config.js"></script>
     <script src="hazards.js"></script>
     <script src="ui.js"></script>
