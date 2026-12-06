@@ -12,8 +12,10 @@ const qText = document.getElementById("q-text");
 const answersContainer = document.getElementById("answers-container");
 const hintBtn = document.getElementById("hint-btn");
 const feedbackToast = document.getElementById("feedback-toast");
-const bgMusic = document.getElementById("bg-music");
-if (bgMusic) bgMusic.volume = 0.5; // Pas aan tussen 0.0 (stil) en 1.0 (voluit)
+const bgMusic = new Audio("./music.mp3");
+bgMusic.loop = true;
+bgMusic.volume = 0.5;
+bgMusic.preload = "auto";
 let isMusicMuted = false;
 
 const worldHeight = 3300;
