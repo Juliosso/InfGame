@@ -155,7 +155,7 @@ function useHint() {
     const answerButtons = Array.from(answersContainer.querySelectorAll(".btn"));
     let wrongIndices = [];
     answerButtons.forEach((btn, idx) => {
-        if (idx !== currentQuestionObj.correct) {
+        if (!isCorrectAnswer(currentQuestionObj, btn.innerText)) {
             wrongIndices.push(idx);
         }
     });
@@ -177,13 +177,13 @@ function triggerQuiz(qObj) {
     qText.innerText = qObj.q;
     answersContainer.innerHTML = "";
 
-    qObj.a.forEach((ansText, index) => {
+    qObj.a.forEach((ansText) => {
         let btn = document.createElement("button");
         btn.className = "btn";
         btn.innerText = ansText;
         btn.onclick = () => {
             if (btn.disabled) return;
-            if (index === qObj.correct) {
+            if (isCorrectAnswer(qObj, ansText)) {
                 score += 1;
                 correctCount++;
                 document.getElementById("hud-score").innerText = score;
@@ -192,7 +192,7 @@ function triggerQuiz(qObj) {
                 isPaused = false;
 
                 if (score === requiredScoreToFinish) {
-                    showToast("🔓 9 punten bereikt! De FINISH bovenaan is nu groen en geopend!", "rgba(46, 160, 67, 0.95)");
+                    showToast("🎉 9 punten bereikt! De FINISH bovenaan is nu groen en geopend!", "rgba(46, 160, 67, 0.95)");
                 }
             } else {
                 btn.classList.add("wrong-anim");
@@ -264,3 +264,31 @@ btnJump.addEventListener('touchstart', jumpPress, { passive: false });
 btnJump.addEventListener('touchend', jumpRelease, { passive: false });
 btnJump.addEventListener('mousedown', jumpPress);
 btnJump.addEventListener('mouseup', jumpRelease);
+
+// Anti-kopieer en anti-inspecteer bescherming tijdens de quiz
+["contextmenu", "copy", "cut", "selectstart", "dragstart"].forEach((eventName) => {
+    quizOverlay.addEventListener(eventName, (e) => {
+        e.preventDefault();
+    });
+});
+
+document.addEventListener("keydown", (e) => {
+    const key = e.key.toLowerCase();
+    const isModifier = e.ctrlKey || e.metaKey;
+    const quizIsOpen = quizOverlay.style.display === "flex";
+
+    if (quizIsOpen && isModifier && ["c", "x", "a"].includes(key)) {
+        e.preventDefault();
+        return;
+    }
+
+    if (
+        e.key === "F12" ||
+        (isModifier && e.shiftKey && ["i", "j", "c"].includes(key)) ||
+        (isModifier && key === "u")
+    ) {
+        if (quizIsOpen || !isPaused) {
+            e.preventDefault();
+        }
+    }
+});
