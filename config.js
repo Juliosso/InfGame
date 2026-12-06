@@ -12,6 +12,9 @@ const qText = document.getElementById("q-text");
 const answersContainer = document.getElementById("answers-container");
 const hintBtn = document.getElementById("hint-btn");
 const feedbackToast = document.getElementById("feedback-toast");
+const bgMusic = document.getElementById("bg-music");
+if (bgMusic) bgMusic.volume = 0.5; // Pas aan tussen 0.0 (stil) en 1.0 (voluit)
+let isMusicMuted = false;
 
 const worldHeight = 3300;
 const requiredScoreToFinish = 9;
@@ -144,6 +147,7 @@ let score = 0;
 let correctCount = 0;
 let wrongCount = 0;
 let activeSecondsPlayed = 0;
+let hazardSecondsPlayed = 0;
 let timerInterval = null;
 let elapsedTimeStr = "00:00";
 let isPaused = true;
